@@ -13,6 +13,7 @@ import {
   DELIVERY_METHODS,
   DEFAULT_DELIVERY_METHOD,
   DELIVERY_PRICES,
+  FREE_SHIPPING_THRESHOLD,
 } from "@/lib/constants"
 import {
   Form,
@@ -80,10 +81,13 @@ const DELIVERY_METHOD_META: Record<
 const PaymentMethodForm = ({
   preferredPaymentMethod,
   preferredDeliveryMethod,
+  itemsPrice,
 }: {
   preferredPaymentMethod: string | null
   preferredDeliveryMethod: string | null
+  itemsPrice: number
 }) => {
+  const isFreeShipping = itemsPrice >= FREE_SHIPPING_THRESHOLD
   const router = useRouter()
   const { toast } = useToast()
 
@@ -150,7 +154,9 @@ const PaymentMethodForm = ({
                       {DELIVERY_METHODS.map((deliveryMethod) => {
                         const meta = DELIVERY_METHOD_META[deliveryMethod]
                         const isSelected = field.value === deliveryMethod
-                        const price = DELIVERY_PRICES[deliveryMethod] ?? 0
+                        const price = isFreeShipping
+                          ? 0
+                          : (DELIVERY_PRICES[deliveryMethod] ?? 0)
                         const feeLabel =
                           price === 0 ? "zdarma" : formatCurrency(price)
                         return (

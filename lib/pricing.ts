@@ -3,7 +3,11 @@
 // (createOrder), uživatel vidí jednu cenu a v DB se uloží jiná. Tato funkce
 // musí být JEDINÉ místo, kde se kombinuje doprava + dobírka + položky.
 
-import { COD_SURCHARGE, DELIVERY_PRICES } from "./constants"
+import {
+  COD_SURCHARGE,
+  DELIVERY_PRICES,
+  FREE_SHIPPING_THRESHOLD,
+} from "./constants"
 
 export const PICKUP_METHOD = "Osobně na prodejně"
 export const COD_METHOD = "Hotovost"
@@ -22,6 +26,8 @@ export type OrderTotals = {
   isPickup: boolean
   /** Pravda, pokud je vybrána platba na dobírku (Hotovost) mimo osobní odběr. */
   isCOD: boolean
+  /** Pravda, pokud položky dosahují hranice pro dopravu zdarma. */
+  isFreeShipping: boolean
   /** Cena samotné dopravy (bez dobírky). */
   deliveryFee: number
   /** Příplatek za dobírku. 0 pro osobní odběr nebo bezhotovostní platbu. */
@@ -46,9 +52,11 @@ export function calcOrderTotals({
   const isPickup = deliveryMethod === PICKUP_METHOD
   const isCOD = paymentMethod === COD_METHOD
   const codFee = isCOD && !isPickup ? COD_SURCHARGE : 0
-  const deliveryFee = deliveryMethod
-    ? (DELIVERY_PRICES[deliveryMethod] ?? 0)
-    : 0
+  const isFreeShipping = Number(itemsPrice) >= FREE_SHIPPING_THRESHOLD
+  const deliveryFee =
+    deliveryMethod && !isFreeShipping
+      ? (DELIVERY_PRICES[deliveryMethod] ?? 0)
+      : 0
 
   const shippingPrice = (deliveryFee + codFee).toFixed(2)
   const totalPrice = (Number(itemsPrice) + deliveryFee + codFee).toFixed(2)
@@ -56,6 +64,7 @@ export function calcOrderTotals({
   return {
     isPickup,
     isCOD,
+    isFreeShipping,
     deliveryFee,
     codFee,
     shippingPrice,

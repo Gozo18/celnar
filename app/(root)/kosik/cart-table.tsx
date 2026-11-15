@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatCurrency } from "@/lib/utils"
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants"
 import { Separator } from "@/components/ui/separator"
 
 const CartTable = ({ cart }: { cart?: Cart }) => {
@@ -141,6 +142,17 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
               </p>
               <p className="text-black/50 text-xs">
                 Cenu dopravy si zvolíte v dalším kroku.
+              </p>
+              <p
+                className={
+                  Number(cart.itemsPrice) >= FREE_SHIPPING_THRESHOLD
+                    ? "text-green-600 text-xs font-medium"
+                    : "text-black/50 text-xs"
+                }
+              >
+                {Number(cart.itemsPrice) >= FREE_SHIPPING_THRESHOLD
+                  ? "Máte dopravu zdarma!"
+                  : `Doprava zdarma při nákupu od ${formatCurrency(FREE_SHIPPING_THRESHOLD)} (zbývá ${formatCurrency(FREE_SHIPPING_THRESHOLD - Number(cart.itemsPrice))}).`}
               </p>
               <Separator />
               <p className="flex justify-between font-semibold">

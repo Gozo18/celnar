@@ -1,5 +1,6 @@
 import { Metadata } from "next"
-import { APP_NAME } from "@/lib/constants"
+import { APP_NAME, FREE_SHIPPING_THRESHOLD } from "@/lib/constants"
+import { formatCurrency } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "Obchodní podmínky",
@@ -62,7 +63,8 @@ const ObchodniPodminkyPage = () => {
           Ceny zboží jsou uváděny včetně DPH a všech zákonných poplatků. Cena
           nezahrnuje náklady na dopravu, které jsou kupujícímu sděleny v průběhu
           objednávkového procesu a jsou uvedeny v souhrnu objednávky před jejím
-          odesláním.
+          odesláním. Při hodnotě zboží v objednávce od {formatCurrency(FREE_SHIPPING_THRESHOLD)} včetně DPH je
+          doprava zdarma.
         </p>
         <p>Kupní cenu lze uhradit následujícími způsoby:</p>
         <ul className="list-disc list-inside space-y-1 pl-2">

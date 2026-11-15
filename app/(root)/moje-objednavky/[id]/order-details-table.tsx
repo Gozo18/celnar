@@ -230,7 +230,7 @@ const OrderDetailsTable = ({
                 <div>{formatCurrency(itemsPrice)}</div>
               </div>
               <div className="flex justify-between">
-                <div>DPH</div>
+                <div>Cena bez DPH</div>
                 <div>{formatCurrency(taxPrice)}</div>
               </div>
               <div className="flex justify-between">

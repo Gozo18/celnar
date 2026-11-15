@@ -261,7 +261,7 @@ export default function OrderReceivedEmail({ order }: OrderReceivedProps) {
             <Section className="bg-white px-8 py-4 border-b border-gray-100">
               {[
                 { name: "Položky celkem", price: order.itemsPrice },
-                { name: "DPH", price: order.taxPrice },
+                { name: "Cena bez DPH", price: order.taxPrice },
                 { name: "Doprava", price: order.shippingPrice },
               ].map(({ name, price }) => (
                 <Row key={name} className="py-0.5">
@@ -270,7 +270,9 @@ export default function OrderReceivedEmail({ order }: OrderReceivedProps) {
                   </Column>
                   <Column align="right">
                     <Text className="m-0 text-sm text-gray-600">
-                      {formatCurrency(price)}
+                      {name === "Doprava" && Number(price) === 0
+                        ? "Zdarma"
+                        : formatCurrency(price)}
                     </Text>
                   </Column>
                 </Row>

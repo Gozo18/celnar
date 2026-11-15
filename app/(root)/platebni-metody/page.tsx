@@ -3,6 +3,7 @@ import { redirect } from "next/navigation"
 import PaymentMethodForm from "./payment-method-form"
 import CheckoutSteps from "@/components/shared/checkout-steps"
 import { getCurrentUser } from "@/lib/current-user"
+import { getMyCart } from "@/lib/actions/cart.actions"
 
 export const metadata: Metadata = {
   title: "Platební metody",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 const PaymentMethodPage = async () => {
   const user = await getCurrentUser()
   if (!user) redirect("/dodaci-adresa")
+  const cart = await getMyCart()
 
   return (
     <>
@@ -18,6 +20,7 @@ const PaymentMethodPage = async () => {
       <PaymentMethodForm
         preferredPaymentMethod={user.paymentMethod}
         preferredDeliveryMethod={user.deliveryMethod}
+        itemsPrice={Number(cart?.itemsPrice ?? 0)}
       />
     </>
   )

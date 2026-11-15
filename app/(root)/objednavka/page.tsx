@@ -5,7 +5,7 @@ import { Metadata } from "next"
 import { redirect } from "next/navigation"
 import CheckoutSteps from "@/components/shared/checkout-steps"
 import { Card, CardContent } from "@/components/ui/card"
-import { COD_SURCHARGE } from "@/lib/constants"
+import { COD_SURCHARGE, FREE_SHIPPING_THRESHOLD } from "@/lib/constants"
 import { calcOrderTotals } from "@/lib/pricing"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -41,6 +41,7 @@ const PlaceOrderPage = async () => {
 
   const {
     codFee,
+    isFreeShipping,
     shippingPrice: displayShippingPrice,
     totalPrice: displayTotalPrice,
   } = calcOrderTotals({
@@ -150,6 +151,11 @@ const PlaceOrderPage = async () => {
               <div className="flex justify-between">
                 <div>
                   Doprava &nbsp;
+                  {isFreeShipping && (
+                    <span className="text-green-600 text-sm">
+                      (zdarma od {formatCurrency(FREE_SHIPPING_THRESHOLD)})
+                    </span>
+                  )}
                   {codFee > 0 && (
                     <span className="text-black/50 text-sm">
                       (včetně dobírky {COD_SURCHARGE} Kč)

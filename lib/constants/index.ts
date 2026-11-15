@@ -47,6 +47,15 @@ export const DELIVERY_PRICES: Record<string, number> = {
   Messenger: 200,
 }
 
+// Doprava zdarma od této hodnoty položek v košíku (cena s DPH, v Kč).
+// Musí být NEXT_PUBLIC_, protože se čte i v klientských komponentách.
+// Neplatná hodnota (nečíslo, záporné) → výchozích 2500.
+const freeShippingFromEnv = Number(process.env.NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD)
+export const FREE_SHIPPING_THRESHOLD =
+  Number.isFinite(freeShippingFromEnv) && freeShippingFromEnv > 0
+    ? freeShippingFromEnv
+    : 2500
+
 // Příplatek za dobírku (Hotovost) — neaplikuje se při osobním odběru.
 // Musí být jediný zdroj pravdy, aby cena v UI a serverové validaci nedriftovala.
 export const COD_SURCHARGE = 30
