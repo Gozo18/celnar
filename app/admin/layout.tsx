@@ -14,8 +14,8 @@ export default function AdminLayout({
     <>
       <div className="flex flex-col">
         <div className="border-b container mx-auto">
-          <div className="flex items-center h-16 px-4">
-            <Link href="/" className="w-22">
+          <div className="flex items-center h-16 gap-3 px-3 sm:px-4">
+            <Link href="/" className="shrink-0">
               <Image
                 src="/images/logo_only.png"
                 height={30}
@@ -23,8 +23,8 @@ export default function AdminLayout({
                 alt={APP_NAME}
               />
             </Link>
-            <MainNav className="mx-6" />
-            <div className="ml-auto items-center flex space-x-4">
+            <MainNav className="lg:mx-3" />
+            <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
               <AdminSearch />
 
               <AdminMenu />

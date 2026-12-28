@@ -21,6 +21,8 @@ import { PAGE_SIZE } from "../constants"
 import { Prisma } from "@prisma/client"
 import { revalidatePath } from "next/cache"
 import { getMyCart } from "./cart.actions"
+import { assertAdmin } from "../auth-guard"
+import { archivedGuestEmail } from "../guest"
 import { cookies } from "next/headers"
 import {
   GUEST_USER_COOKIE,
@@ -78,13 +80,39 @@ export async function signUpUser(prevState: unknown, formData: FormData) {
 
     user.password = hashSync(user.password, 10)
 
-    await prisma.user.create({
-      data: {
-        name: user.name,
-        email: user.email,
-        password: user.password,
+    // Kdo už nakoupil jako host, má záznam se stejným e-mailem.
+    const guest = await prisma.user.findFirst({
+      where: {
+        email: user.email.trim().toLowerCase(),
+        role: "guest",
+        password: null,
       },
     })
+
+    if (guest) {
+      // Bez cookie hosta by znalost e-mailu stačila k přístupu k jeho
+      // objednávkám, proto se vlastnictví ověřuje e-mailem přes obnovu hesla.
+      if ((await cookies()).get(GUEST_USER_COOKIE)?.value !== guest.id) {
+        return {
+          success: false,
+          message:
+            "Na tento e-mail už máte objednávku. Heslo k účtu si nastavíte přes „Zapomenuté heslo“ na přihlašovací stránce.",
+        }
+      }
+      user.email = guest.email
+      await prisma.user.update({
+        where: { id: guest.id },
+        data: { name: user.name, password: user.password, role: "user" },
+      })
+    } else {
+      await prisma.user.create({
+        data: {
+          name: user.name,
+          email: user.email,
+          password: user.password,
+        },
+      })
+    }
 
     try {
       await sendWelcomeEmail({ name: user.name, email: user.email })
@@ -208,7 +236,11 @@ export async function resetPassword(prevState: unknown, formData: FormData) {
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { password: hashSync(password, 10) },
+      // Host si nastavením hesla zakládá plnohodnotný účet.
+      data: {
+        password: hashSync(password, 10),
+        ...(user.role === "guest" && { role: "user" }),
+      },
     })
 
     await prisma.verificationToken.deleteMany({
@@ -223,17 +255,6 @@ export async function resetPassword(prevState: unknown, formData: FormData) {
     if (isRedirectError(error)) throw error
     return { success: false, message: formatError(error) }
   }
-}
-
-// Get user by ID
-export async function getUserById(userId: string) {
-  const user = await prisma.user.findFirst({
-    where: { id: userId },
-  })
-  if (!user) {
-    throw new Error("Uživatel nenalezen.")
-  }
-  return user
 }
 
 // Update the user´s address (works for both authenticated users and guests)
@@ -273,27 +294,46 @@ export async function createGuestUser({
     })
 
     if (existing) {
-      if (existing.role === "guest") {
-        // Re-use the existing guest record for the same email
+      // Host, který si nastavil heslo přes obnovu, už je plnohodnotný účet.
+      if (existing.role !== "guest" || existing.password) {
+        return {
+          success: false,
+          userId: null,
+          message:
+            "Tento e-mail už má účet. Přihlaste se, prosím, nebo zvolte jiný e-mail.",
+        }
+      }
+
+      // Stejný prohlížeč (má cookie tohoto hosta) – pokračujeme se záznamem.
+      const guestCookie = (await cookies()).get(GUEST_USER_COOKIE)?.value
+      if (guestCookie === existing.id) {
         await setGuestUserCookie(existing.id)
         await attachSessionCartToUser(existing.id)
         return { success: true, userId: existing.id, message: "" }
       }
-      return {
-        success: false,
-        userId: null,
-        message:
-          "Tento e-mail už má účet. Přihlaste se, prosím, nebo zvolte jiný e-mail.",
-      }
     }
 
-    const created = await prisma.user.create({
+    // Znalost e-mailu nestačí k přístupu k cizí adrese a telefonu: vzniká nový
+    // prázdný záznam a ten starý o e-mail přijde.
+    const newGuest = prisma.user.create({
       data: {
         email: normalizedEmail,
         name: name || normalizedEmail.split("@")[0],
         role: "guest",
       },
     })
+    let created
+    if (existing) {
+      ;[, created] = await prisma.$transaction([
+        prisma.user.update({
+          where: { id: existing.id },
+          data: { email: archivedGuestEmail(existing.id) },
+        }),
+        newGuest,
+      ])
+    } else {
+      created = await newGuest
+    }
 
     await setGuestUserCookie(created.id)
     await attachSessionCartToUser(created.id)
@@ -318,7 +358,9 @@ async function attachSessionCartToUser(userId: string) {
   const sessionCartId = (await cookies()).get("sessionCartId")?.value
   if (!sessionCartId) return
   const cart = await prisma.cart.findFirst({ where: { sessionCartId } })
-  if (cart && !cart.userId) {
+  // Cookie košíku patří tomuto prohlížeči, takže košík jde s ním i k novému
+  // záznamu hosta.
+  if (cart && cart.userId !== userId) {
     await prisma.cart.update({
       where: { id: cart.id },
       data: { userId },
@@ -418,6 +460,8 @@ export async function getAllUsers({
   page: number
   query: string
 }) {
+  await assertAdmin()
+
   const queryFilter: Prisma.UserWhereInput =
     query && query !== "all"
       ? {
@@ -452,6 +496,17 @@ export async function getAllUsers({
 // Delete a user
 export async function deleteUser(id: string) {
   try {
+    await assertAdmin()
+
+    // Smazáním uživatele by databáze smazala i jeho objednávky (účetní doklady).
+    const orders = await prisma.order.count({ where: { userId: id } })
+    if (orders > 0) {
+      return {
+        success: false,
+        message: "Uživatel má objednávky, proto ho nelze smazat.",
+      }
+    }
+
     await prisma.user.delete({ where: { id } })
 
     revalidatePath("/admin/uzivatele")
@@ -471,6 +526,8 @@ export async function deleteUser(id: string) {
 // Update a user
 export async function updateUser(user: z.infer<typeof updateUserSchema>) {
   try {
+    await assertAdmin()
+
     await prisma.user.update({
       where: { id: user.id },
       data: {

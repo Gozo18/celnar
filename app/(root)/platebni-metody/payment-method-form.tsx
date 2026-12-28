@@ -79,13 +79,13 @@ const DELIVERY_METHOD_META: Record<
 }
 
 const PaymentMethodForm = ({
+  itemsPrice,
   preferredPaymentMethod,
   preferredDeliveryMethod,
-  itemsPrice,
 }: {
+  itemsPrice: number
   preferredPaymentMethod: string | null
   preferredDeliveryMethod: string | null
-  itemsPrice: number
 }) => {
   const isFreeShipping = itemsPrice >= FREE_SHIPPING_THRESHOLD
   const router = useRouter()
@@ -95,7 +95,8 @@ const PaymentMethodForm = ({
     resolver: zodResolver(checkoutMethodsSchema),
     defaultValues: {
       paymentMethod:
-        preferredPaymentMethod && preferredPaymentMethod !== "Stripe"
+        preferredPaymentMethod &&
+        PAYMENT_METHODS.includes(preferredPaymentMethod)
           ? preferredPaymentMethod
           : DEFAULT_PAYMENT_METHOD,
       deliveryMethod: preferredDeliveryMethod || DEFAULT_DELIVERY_METHOD,

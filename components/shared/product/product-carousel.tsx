@@ -55,10 +55,12 @@ const ProductCarousel = ({ data }: { data: Product[] }) => {
                 <div className="relative mx-auto w-full aspect-[1240/500] bg-muted animate-pulse overflow-hidden">
                   <Image
                     src={product.banner!}
+                    unoptimized
                     alt={product.name}
                     fill
                     sizes="(max-width: 1240px) 100vw, 1240px"
                     priority={index === 0}
+                    fetchPriority={index === 0 ? "high" : "auto"}
                     className="object-cover"
                     onLoadingComplete={(img) => {
                       img.parentElement?.classList.remove("animate-pulse", "bg-muted")
@@ -69,8 +71,8 @@ const ProductCarousel = ({ data }: { data: Product[] }) => {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="hidden xl:flex" />
-        <CarouselNext className="hidden xl:flex" />
+        <CarouselPrevious className="hidden xl:flex left-3 min-[1400px]:-left-12" />
+        <CarouselNext className="hidden xl:flex right-3 min-[1400px]:-right-12" />
       </Carousel>
       {/* Dots */}
       {count > 0 && (

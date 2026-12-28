@@ -18,9 +18,9 @@ const PaymentMethodPage = async () => {
     <>
       <CheckoutSteps current={2} />
       <PaymentMethodForm
+        itemsPrice={Number(cart?.itemsPrice ?? 0)}
         preferredPaymentMethod={user.paymentMethod}
         preferredDeliveryMethod={user.deliveryMethod}
-        itemsPrice={Number(cart?.itemsPrice ?? 0)}
       />
     </>
   )

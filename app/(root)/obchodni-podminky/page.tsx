@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import Link from "next/link"
 import { APP_NAME, FREE_SHIPPING_THRESHOLD } from "@/lib/constants"
 import { formatCurrency } from "@/lib/utils"
 
@@ -10,7 +11,7 @@ const ObchodniPodminkyPage = () => {
   return (
     <div className="max-w-3xl mx-auto py-8 px-4 space-y-8">
       <h1 className="text-3xl font-bold font-cairo">Obchodní podmínky</h1>
-      <p className="text-muted-foreground text-sm">Platné od 1. 1. 2025</p>
+      <p className="text-muted-foreground text-sm">Platné od 1. 1. 2027</p>
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">1. Úvodní ustanovení</h2>
@@ -116,15 +117,19 @@ const ObchodniPodminkyPage = () => {
           >
             info@vinarstvicelnar.cz
           </a>{" "}
-          nebo poštou na adresu sídla prodávajícího. Kupující může využít
-          vzorový formulář pro odstoupení od smlouvy dostupný v zákaznické
-          sekci.
+          nebo poštou na adresu sídla prodávajícího. Kupující může
+          využít{" "}
+          <Link href="/odstoupeni-od-smlouvy" className="underline text-primary">
+            online odstoupení nebo vzorový formulář
+          </Link>
+          , kde najde i úplné poučení.
         </p>
         <p>
           Kupující je povinen vrátit zboží do 14 dnů od odeslání odstoupení.
-          Prodávající vrátí uhrazenou kupní cenu do 14 dnů od obdržení
-          odstoupení, nejpozději však do 14 dnů od vrácení zboží nebo prokázání
-          jeho odeslání. Náklady na vrácení zboží nese kupující.
+          Prodávající vrátí všechny přijaté peněžní prostředky včetně
+          nákladů na nejlevnější nabízený způsob dodání do 14 dnů od obdržení
+          odstoupení, ne však dříve, než obdrží zboží nebo než kupující
+          prokáže, že jej odeslal. Náklady na vrácení zboží nese kupující.
         </p>
         <p>
           Právo na odstoupení od smlouvy nelze uplatnit u zboží podléhajícího
@@ -179,8 +184,11 @@ const ObchodniPodminkyPage = () => {
         <p>
           Prodávající zpracovává osobní údaje kupujícího za účelem plnění kupní
           smlouvy, vedení zákaznického účtu a plnění zákonných povinností.
-          Podrobné informace o zpracování osobních údajů jsou dostupné v
-          Zásadách ochrany osobních údajů.
+          Podrobné informace o zpracování osobních údajů jsou dostupné v{" "}
+          <Link href="/ochrana-osobnich-udaju" className="underline text-primary">
+            Zásadách ochrany osobních údajů
+          </Link>
+          .
         </p>
         <p>
           Kupující má právo na přístup ke svým osobním údajům, jejich opravu,
@@ -200,18 +208,8 @@ const ObchodniPodminkyPage = () => {
         <h2 className="text-xl font-semibold">9. Mimosoudní řešení sporů</h2>
         <p>
           K mimosoudnímu řešení spotřebitelských sporů je příslušná Česká
-          obchodní inspekce (ČOI), se sídlem Štěpánská 15, 120 00 Praha 2,
-          www.coi.cz. Kupující může rovněž využít platformu pro řešení sporů
-          online dostupnou na adrese{" "}
-          <a
-            href="https://ec.europa.eu/consumers/odr"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline text-primary"
-          >
-            ec.europa.eu/consumers/odr
-          </a>
-          .
+          obchodní inspekce (ČOI), se sídlem Gorazdova 1969/24, 120 00 Praha 2,
+          www.coi.cz.
         </p>
       </section>
 

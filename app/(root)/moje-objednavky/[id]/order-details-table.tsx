@@ -57,7 +57,7 @@ const OrderDetailsTable = ({
     guestEmail,
   } = order
 
-  const contactEmail = user?.email || guestEmail || ""
+  const contactEmail = guestEmail || user?.email || ""
   const isBankTransfer = paymentMethod === "Převod"
   const variableSymbol = getVariableSymbol(id)
   const qrPaymentUrl =
@@ -202,6 +202,7 @@ const OrderDetailsTable = ({
                         >
                           <Image
                             src={item.image}
+                            unoptimized
                             alt={item.name}
                             width={50}
                             height={50}
@@ -213,7 +214,7 @@ const OrderDetailsTable = ({
                         <span className="px-2">{item.qty}</span>
                       </TableCell>
                       <TableCell className="text-right">
-                        {item.price} Kč
+                        {formatCurrency(item.price)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -250,6 +251,12 @@ const OrderDetailsTable = ({
               </div>
             </CardContent>
           </Card>
+          <Button asChild variant="outline" className="w-full">
+            <Link href={`/odstoupeni-od-smlouvy?objednavka=${variableSymbol}`}>
+              Odstoupit od smlouvy
+            </Link>
+          </Button>
+
           {!isPaid && paymentMethod === "Stripe" && (
             <Card className="w-full md:w-auto" id="payment-section">
               <CardContent className="p-4 gap-4 space-y-4 text-sm md:text-base">

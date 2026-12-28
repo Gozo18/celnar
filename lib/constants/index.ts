@@ -37,6 +37,12 @@ export const guestShippingAddressDefaultValues = {
 export const PAYMENT_METHODS = process.env.PAYMENT_METHODS
   ? process.env.PAYMENT_METHODS.split(", ")
   : ["Převod", "Stripe", "Hotovost"]
+
+export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  Stripe: "Platba kartou",
+  Převod: "Platba převodem",
+  Hotovost: "Dobírka",
+}
 export const DEFAULT_PAYMENT_METHOD =
   process.env.DEFAULT_PAYMENT_METHOD || "Převod"
 

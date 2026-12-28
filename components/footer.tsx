@@ -24,6 +24,18 @@ const Footer = () => {
         </div>
         <div className="text-sm text-muted-foreground flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <Link
+            href="/o-nas"
+            className="hover:underline hover:text-foreground transition-colors"
+          >
+            O vinařství
+          </Link>
+          <Link
+            href="/caste-dotazy"
+            className="hover:underline hover:text-foreground transition-colors"
+          >
+            Časté dotazy
+          </Link>
+          <Link
             href="/kontakt"
             className="hover:underline hover:text-foreground transition-colors"
           >
@@ -34,6 +46,18 @@ const Footer = () => {
             className="hover:underline hover:text-foreground transition-colors"
           >
             Obchodní podmínky
+          </Link>
+          <Link
+            href="/ochrana-osobnich-udaju"
+            className="hover:underline hover:text-foreground transition-colors"
+          >
+            Ochrana osobních údajů
+          </Link>
+          <Link
+            href="/odstoupeni-od-smlouvy"
+            className="hover:underline hover:text-foreground transition-colors"
+          >
+            Odstoupit od smlouvy
           </Link>
           <CookieSettingsLink />
         </div>

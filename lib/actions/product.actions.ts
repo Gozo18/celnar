@@ -6,6 +6,7 @@ import { revalidatePath, revalidateTag, unstable_cache } from "next/cache"
 import { insertProductSchema, updateProductSchema } from "../validators"
 import { z } from "zod"
 import { Prisma } from "@prisma/client"
+import { assertAdmin } from "../auth-guard"
 
 // Veřejné čtecí dotazy se cachují (Data Cache), aby je boti/návštěvníci
 // nepálili do Neonu při každém requestu. Cache se maže přes tag "products"
@@ -191,11 +192,23 @@ export async function getAllProductsCached(
 // Delete a product
 export async function deleteProduct(id: string) {
   try {
+    await assertAdmin()
+
     const productExists = await prisma.product.findFirst({
       where: { id },
     })
 
     if (!productExists) throw new Error("Produkt nenalezen")
+
+    // Objednané víno musí zůstat, jinak by zmizelo z historie objednávek.
+    const ordered = await prisma.orderItem.count({ where: { productId: id } })
+    if (ordered > 0) {
+      return {
+        success: false,
+        message:
+          "Víno už je v objednávkách, proto ho nelze smazat. Nastavte mu sklad na 0 a bude se zobrazovat jako vyprodané.",
+      }
+    }
 
     await prisma.product.delete({ where: { id } })
 
@@ -214,6 +227,8 @@ export async function deleteProduct(id: string) {
 // Create a product
 export async function createProduct(data: z.infer<typeof insertProductSchema>) {
   try {
+    await assertAdmin()
+
     const product = insertProductSchema.parse(data)
     await prisma.product.create({ data: product })
 
@@ -232,6 +247,8 @@ export async function createProduct(data: z.infer<typeof insertProductSchema>) {
 // Update a product
 export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
   try {
+    await assertAdmin()
+
     const product = updateProductSchema.parse(data)
     const productExists = await prisma.product.findFirst({
       where: { id: product.id },

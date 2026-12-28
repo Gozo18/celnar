@@ -21,11 +21,14 @@ import { Card, CardContent } from "@/components/ui/card"
 import { formatCurrency } from "@/lib/utils"
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants"
 import { Separator } from "@/components/ui/separator"
+import { useCarton } from "@/components/shared/carton/carton-provider"
+import CartonMeter from "@/components/shared/carton/carton-meter"
 
 const CartTable = ({ cart }: { cart?: Cart }) => {
   const router = useRouter()
   const { toast } = useToast()
   const [isPending, startTransition] = useTransition()
+  const { add, remove } = useCarton()
 
   return (
     <>
@@ -40,6 +43,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
         </div>
       ) : (
         <div className="grid lg:grid-cols-4">
+          <CartonMeter className="mb-6 lg:col-span-4" />
           <div className="overflow-x-auto lg:col-span-3">
             <Table>
               <TableHeader>
@@ -59,6 +63,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                       >
                         <Image
                           src={item.image}
+                          unoptimized
                           alt={item.name}
                           width={50}
                           height={50}
@@ -76,6 +81,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                         type="button"
                         onClick={() =>
                           startTransition(async () => {
+                            remove(item.productId)
                             const res = await removeItemFromCart(item.productId)
                             if (!res.success) {
                               toast({
@@ -98,8 +104,10 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                         disabled={isPending}
                         variant="outline"
                         type="button"
-                        onClick={() =>
+                        onClick={(e) => {
+                          const from = e.currentTarget
                           startTransition(async () => {
+                            add(item, from)
                             const res = await addItemToCart(item)
                             if (!res.success) {
                               toast({
@@ -108,7 +116,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                               })
                             }
                           })
-                        }
+                        }}
                         size="sm"
                       >
                         {isPending ? (
@@ -119,7 +127,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                       </Button>
                     </TableCell>
                     <TableCell className="text-right text-xs md:text-base p-1 md:p-4">
-                      {item.price} Kč
+                      {formatCurrency(item.price)}
                     </TableCell>
                   </TableRow>
                 ))}
