@@ -5,6 +5,7 @@ import { formatCurrency } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "Obchodní podmínky",
+  alternates: { canonical: "/obchodni-podminky" },
 }
 
 const ObchodniPodminkyPage = () => {

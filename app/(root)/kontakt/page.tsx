@@ -3,6 +3,7 @@ import { MapPin, Phone, Mail } from "lucide-react"
 
 export const metadata: Metadata = {
   title: "Kontakt",
+  alternates: { canonical: "/kontakt" },
 }
 
 const KontaktPage = () => {
